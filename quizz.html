@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson | Event-Driven Logic</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #ec4899;
+            --soft-pink: #fbcfe8;
+            --bg: #0f172a; 
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border: rgba(236, 72, 153, 0.2);
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top, #1e1b4b 0%, #030014 100%);
+            color: #f1f5f9;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh;
+        }
+
+        header { text-align: center; padding: 40px 5% 20px; width: 100%; }
+        h1 { font-size: 2.5rem; font-weight: 800; text-transform: uppercase; background: linear-gradient(to right, #fff, var(--primary-pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .summary-box { max-width: 800px; margin: 0 auto 30px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); padding: 15px; border-radius: 15px; font-size: 0.9rem; }
+
+        /* NAVIGATION */
+        .stepper { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .step { cursor: pointer; opacity: 0.4; transition: 0.3s; text-align: center; }
+        .step.active { opacity: 1; }
+        .circle { width: 40px; height: 40px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-weight: 800; background: rgba(255,255,255,0.05); margin: 0 auto 5px; }
+        .step.active .circle { border-color: var(--primary-pink); background: var(--primary-pink); box-shadow: 0 0 15px var(--primary-pink); }
+        .step-label { font-size: 0.6rem; text-transform: uppercase; font-weight: 800; }
+
+        /* CONTENU */
+        .content-container { width: 90%; max-width: 850px; padding-bottom: 100px; }
+        .content-panel { display: none; animation: fadeIn 0.4s ease-out; background: var(--card-bg); padding: 30px; border-radius: 25px; border: 1px solid var(--border); backdrop-filter: blur(10px); }
+        .content-panel.active { display: block; }
+
+        .bp-card { background: rgba(255, 255, 255, 0.05); padding: 20px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 15px; }
+        .code-window { background: #ffffff; color: #1e293b; padding: 15px; border-radius: 10px; font-family: monospace; white-space: pre-wrap; font-size: 0.85rem; border: 1px solid #ddd; margin-top: 10px; }
+
+        /* STYLE DU QUIZ */
+        .question-card { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .option-btn { 
+            width: 100%; text-align: left; padding: 12px 15px; margin-bottom: 8px; border-radius: 8px;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; cursor: pointer; transition: 0.2s;
+        }
+        .option-btn:hover { background: rgba(255,255,255,0.1); }
+        .option-btn.selected { border-color: var(--primary-pink); background: rgba(236, 72, 153, 0.1); }
+        .submit-btn { width: 100%; padding: 18px; background: var(--primary-pink); border: none; border-radius: 12px; color: #fff; font-weight: 800; cursor: pointer; font-size: 1rem; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1><span style="opacity: 0.6; font-size: 1.2rem; display: block; color: #fff;">LESSON /</span> EVENT-DRIVEN LOGIC</h1>
+    <div class="summary-box">
+        Master non-blocking code. Explore the <b>Event Loop</b>, <b>Promises</b> & <b>Async/Await</b> to handle background tasks like a pro.
+    </div>
+</header>
+
+<div class="stepper">
+    <div class="step active" onclick="showStep(1, this)"><div class="circle">1</div><div class="step-label">Problem</div></div>
+    <div class="step" onclick="showStep(2, this)"><div class="circle">2</div><div class="step-label">Engine</div></div>
+    <div class="step" onclick="showStep(3, this)"><div class="circle">3</div><div class="step-label">Promises</div></div>
+    <div class="step" onclick="showStep(4, this)"><div class="circle">4</div><div class="step-label">Async</div></div>
+    <div class="step" onclick="showStep(5, this)"><div class="circle">5</div><div class="step-label">Summary</div></div>
+    <div class="step" onclick="showStep(6, this)"><div class="circle">6</div><div class="step-label">QUIZ</div></div>
+</div>
+
+<div class="content-container">
+
+    <div class="content-panel active" id="step1"><h2>1. The Problem</h2><p>Synchronous execution blocks the UI. Asynchronous allows background work.</p></div>
+    <div class="content-panel" id="step2"><h2>2. The Engine</h2><p>The Event Loop moves tasks from the Callback Queue to the Call Stack.</p></div>
+    <div class="content-panel" id="step3"><h2>3. Promises</h2><p>States: Pending, Fulfilled, Rejected.</p></div>
+    <div class="content-panel" id="step4"><h2>4. Async/Await</h2><p>Modern syntax for handling Promises.</p></div>
+
+    <div class="content-panel" id="step5">
+        <h2>5. Practical Example</h2>
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <button id="btnA" onclick="switchPrac('A')" style="flex:1; padding:10px; background:var(--primary-pink); border:none; color:#fff; border-radius:10px; cursor:pointer;">Option A (Promises)</button>
+            <button id="btnB" onclick="switchPrac('B')" style="flex:1; padding:10px; background:rgba(255,255,255,0.1); border:none; color:#fff; border-radius:10px; cursor:pointer;">Option B (Async/Await)</button>
+        </div>
+        <div id="contA" class="code-window">fetch(url).then(res => res.json()).then(data => console.log(data));</div>
+        <div id="contB" class="code-window" style="display:none;">const res = await fetch(url); const data = await res.json();</div>
+    </div>
+   
+
+</body>
+</html>
